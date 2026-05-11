@@ -48,18 +48,22 @@ export default function BookingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
-      <section className="rounded-[32px] border border-slate-800/70 bg-slate-900/80 p-8 shadow-glass">
-        <h1 className="text-3xl font-semibold text-slate-100">My Bookings</h1>
-        <p className="mt-3 text-slate-400">Manage your active bookings, view totals, and cancel reservations when needed.</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-3xl border border-slate-800/70 bg-slate-950/80 p-5 text-slate-300">
-            <p className="text-2xl font-semibold text-slate-100">{totalBookings}</p>
-            <p className="text-sm">Total bookings</p>
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <section className="rounded-[32px] border border-slate-800/70 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950/95 p-8 shadow-glass">
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <div>
+            <h1 className="text-3xl font-semibold text-slate-100">My Bookings</h1>
+            <p className="mt-3 text-slate-400">Manage your active bookings, view totals, and cancel reservations when needed.</p>
           </div>
-          <div className="rounded-3xl border border-slate-800/70 bg-slate-950/80 p-5 text-slate-300">
-            <p className="text-2xl font-semibold text-slate-100">₹{totalRevenue.toFixed(0)}</p>
-            <p className="text-sm">Total booked revenue</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-3xl bg-slate-950/80 p-5 text-slate-300">
+              <p className="text-2xl font-semibold text-slate-100">{totalBookings}</p>
+              <p className="text-sm">Total bookings</p>
+            </div>
+            <div className="rounded-3xl bg-slate-950/80 p-5 text-slate-300">
+              <p className="text-2xl font-semibold text-slate-100">₹{totalRevenue.toFixed(0)}</p>
+              <p className="text-sm">Total booked revenue</p>
+            </div>
           </div>
         </div>
       </section>
@@ -113,7 +117,7 @@ export default function BookingsPage() {
           <p className="mt-2">Visit Nearby Spaces to make your first reservation.</p>
         </div>
       )}
-      {toast && <Toast type={toast.type} message={toast.message} />}
+      {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
     </div>
   );
 }

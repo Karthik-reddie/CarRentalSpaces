@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchNearbySpaces, fetchSpaces, createBooking } from '../services/api.js';
 import { addRecentView, getFavorites, getSavedSpaces, setSavedSpaces, toggleFavorite, getSavedBookings, setSavedBookings } from '../utils/storage.js';
-import { formatCurrency, getAvailabilityStatus, buildMapUrl } from '../utils/helpers.js';
+import { buildMapUrl } from '../utils/helpers.js';
 import FilterPanel from '../components/FilterPanel.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import RentalCard from '../components/RentalCard.jsx';
@@ -53,7 +53,7 @@ export default function NearbyPage() {
 
   useEffect(() => {
     if (!navigator.geolocation) {
-      setCurrentLocation({ latitude: 17.4474, longitude: 78.3918 }); // Default: Hyderabad (near sample data)
+      setCurrentLocation({ latitude: 17.4474, longitude: 78.3918 });
       return;
     }
 
@@ -62,8 +62,7 @@ export default function NearbyPage() {
         setCurrentLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
       },
       () => {
-        // Silently fallback to default location without showing error
-        setCurrentLocation({ latitude: 17.4474, longitude: 78.3918 }); // Default: Hyderabad (near sample data)
+        setCurrentLocation({ latitude: 17.4474, longitude: 78.3918 });
       },
       { enableHighAccuracy: false, timeout: 5000 }
     );
@@ -83,7 +82,7 @@ export default function NearbyPage() {
           }))
           .filter((space) => space.distance <= filters.distance);
 
-        const merged = [...serverNearby, ...localNearby].map((space) => ({...space, availableSlots: space.availableSlots ?? 0 }));
+        const merged = [...serverNearby, ...localNearby].map((space) => ({ ...space, availableSlots: space.availableSlots ?? 0 }));
         setSpaces(merged);
       } catch (error) {
         setToast({ type: 'error', message: 'Failed to load nearby spaces' });
@@ -155,49 +154,61 @@ export default function NearbyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
-      <section className="rounded-[32px] border border-slate-800/70 bg-slate-900/80 p-6 shadow-glass">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold text-slate-100 sm:text-4xl">Nearby Rental Spaces</h1>
-            <p className="mt-3 max-w-2xl text-slate-400">
-              Use your current location to view the most suitable car rental parking spaces with availability and booking support.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <span className="rounded-3xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-300">Location status: {currentLocation ? 'Detected' : 'Waiting...'}</span>
-            <span className="rounded-3xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-300">{filteredSpaces.length} spaces found</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="grid gap-6">
-        <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <SearchBar query={query} onChange={setQuery} />
-          <FilterPanel filters={filters} onChange={setFilters} onSortChange={(sort) => setFilters((prev) => ({ ...prev, sort }))} />
-        </div>
-
-        {currentLocation && (
-          <div className="rounded-[32px] border border-slate-800/70 bg-slate-950/80 p-4 shadow-glass">
-            <h2 className="text-lg font-semibold text-slate-100">Your current location</h2>
-            <div className="mt-4 aspect-[3/1] overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80">
-              <iframe
-                title="Nearby map"
-                className="h-full w-full"
-                src={buildMapUrl(currentLocation.latitude, currentLocation.longitude)}
-                loading="lazy"
-              />
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <section className="overflow-hidden rounded-[32px] border border-slate-800/70 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950/95 p-8 shadow-glass">
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_0.9fr] lg:items-center">
+          <div className="space-y-5">
+            <div className="inline-flex rounded-full bg-sky-500/10 px-4 py-2 text-sm font-semibold text-sky-300">Nearby search</div>
+            <div>
+              <h1 className="text-3xl font-semibold text-slate-100 sm:text-4xl">Find the best rental parking spaces near you.</h1>
+              <p className="mt-3 max-w-2xl text-slate-400">
+                Explore curated rental spots with updated availability, live distance data, and booking support. Adjust filters to find your perfect match.
+              </p>
             </div>
           </div>
-        )}
+          <div className="rounded-[32px] border border-slate-800/70 bg-slate-950/80 p-6 shadow-glass">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-3xl bg-slate-900/80 p-4 text-slate-300">
+                <p className="text-sm uppercase tracking-[0.2em] text-slate-500">Active filters</p>
+                <p className="mt-3 text-sm text-slate-100">Price up to ₹{filters.price}</p>
+                <p className="text-sm text-slate-100">Distance {filters.distance} km</p>
+              </div>
+              <div className="rounded-3xl bg-slate-900/80 p-4 text-slate-300">
+                <p className="text-sm uppercase tracking-[0.2em] text-slate-500">Sort order</p>
+                <p className="mt-3 text-lg font-semibold text-slate-100">{filters.sort === 'closest' ? 'Closest' : filters.sort === 'cheapest' ? 'Cheapest' : 'Highest Rated'}</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
+      <section className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <SearchBar query={query} onChange={setQuery} />
+        <FilterPanel filters={filters} onChange={setFilters} onSortChange={(sort) => setFilters((prev) => ({ ...prev, sort }))} />
+      </section>
+
+      {currentLocation && (
+        <section className="rounded-[32px] border border-slate-800/70 bg-slate-950/80 p-4 shadow-glass">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-100">Your current location</h2>
+              <p className="mt-2 text-sm text-slate-400">Map view based on your detected coordinates.</p>
+            </div>
+            <div className="rounded-3xl bg-slate-900/80 px-4 py-3 text-sm text-slate-300">Latitude {currentLocation.latitude.toFixed(4)}, Longitude {currentLocation.longitude.toFixed(4)}</div>
+          </div>
+          <div className="mt-4 aspect-[3/1] overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80">
+            <iframe
+              title="Nearby map"
+              className="h-full w-full"
+              src={buildMapUrl(currentLocation.latitude, currentLocation.longitude)}
+              loading="lazy"
+            />
+          </div>
+        </section>
+      )}
+
       {loading ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="animate-pulse rounded-[32px] border border-slate-800/70 bg-slate-900/80 p-5" />
-          ))}
-        </div>
+        <Loader message="Finding nearby spaces..." />
       ) : filteredSpaces.length ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {filteredSpaces.map((space) => (
@@ -225,7 +236,7 @@ export default function NearbyPage() {
         loading={bookingLoading}
       />
 
-      {toast && <Toast type={toast.type} message={toast.message} />}
+      {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
     </div>
   );
 }
