@@ -50,3 +50,5 @@ python app.py
 - Frontend is configured to proxy API requests to `http://127.0.0.1:5000`
 - App uses browser LocalStorage to persist rental spaces, bookings, favorites, and preferences
 - If the backend restarts, in-memory data resets, but browser LocalStorage remains intact for the current browser
+Learning GitHub workflow
+practice change
