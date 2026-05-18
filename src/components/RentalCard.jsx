@@ -3,6 +3,8 @@ import { getAvailabilityStatus, formatCurrency } from '../utils/helpers.js';
 const defaultImage = 'https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=1400&q=80';
 
 export default function RentalCard({ space, isFavorite, onToggleFavorite, onBook }) {
+  const hasSlots = (space.availableSlots ?? 0) > 0;
+
   return (
     <div className="group overflow-hidden rounded-[32px] border border-slate-800/70 bg-slate-900/80 shadow-glass transition duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-sky-500/10">
       <div className="relative overflow-hidden">
@@ -51,9 +53,10 @@ export default function RentalCard({ space, isFavorite, onToggleFavorite, onBook
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={() => onBook(space)}
-            className="rounded-3xl bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
+            disabled={!hasSlots}
+            className="rounded-3xl bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
           >
-            Book Now
+            {hasSlots ? 'Book Now' : 'Full'}
           </button>
           <span className="text-xs text-slate-500">Owner: {space.owner || 'Team'}</span>
         </div>

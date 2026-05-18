@@ -12,6 +12,8 @@ A full-stack web application built with **React + Vite** frontend and **Python +
 - Persistent data in browser LocalStorage
 - Dark mode toggle, favorites, recent views, skeleton loading cards, and Google Maps embed
 
+Detailed feature notes are available in [docs/features](docs/features/README.md).
+
 ## Setup
 
 ### Frontend

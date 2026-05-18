@@ -91,6 +91,8 @@ def get_spaces():
 @app.route('/api/spaces', methods=['POST'])
 def add_space():
     data = request.get_json() or {}
+    total_slots = int(data.get('totalSlots', 0))
+    available_slots = int(data.get('availableSlots', 0))
 
     new_space = {
         'id': f"space-{uuid.uuid4().hex[:8]}",
@@ -100,8 +102,8 @@ def add_space():
         'latitude': float(data.get('latitude', 0)),
         'longitude': float(data.get('longitude', 0)),
         'pricePerHour': float(data.get('pricePerHour', 0)),
-        'totalSlots': int(data.get('totalSlots', 0)),
-        'availableSlots': int(data.get('availableSlots', 0)),
+        'totalSlots': total_slots,
+        'availableSlots': min(available_slots, total_slots),
         'imageUrl': data.get('imageUrl', ''),
         'description': data.get('description', ''),
         'rating': float(data.get('rating', 4.5)),
@@ -177,10 +179,22 @@ def get_bookings():
 def create_booking():
 
     data = request.get_json() or {}
+    space_id = data.get('spaceId')
+    matching_space = next((space for space in spaces if space['id'] == space_id), None)
+
+    if matching_space is None:
+        return jsonify({
+            'error': 'Space not found'
+        }), 404
+
+    if matching_space['availableSlots'] < 1:
+        return jsonify({
+            'error': 'No slots available for this space'
+        }), 409
 
     booking = {
         'id': f"BKG-{uuid.uuid4().hex[:6].upper()}",
-        'spaceId': data.get('spaceId'),
+        'spaceId': space_id,
         'spaceName': data.get('spaceName'),
         'userName': data.get('userName'),
         'carNumber': data.get('carNumber'),
@@ -191,6 +205,7 @@ def create_booking():
     }
 
     bookings.append(booking)
+    matching_space['availableSlots'] -= 1
 
     return jsonify({
         'message': 'Booking created successfully',
@@ -206,12 +221,31 @@ def create_booking():
 def cancel_booking(booking_id):
 
     global bookings
+    booking_to_cancel = next(
+        (booking for booking in bookings if booking['id'] == booking_id),
+        None
+    )
+
+    if booking_to_cancel is None:
+        return jsonify({
+            'error': 'Booking not found'
+        }), 404
 
     bookings = [
         booking
         for booking in bookings
         if booking['id'] != booking_id
     ]
+    matching_space = next(
+        (space for space in spaces if space['id'] == booking_to_cancel['spaceId']),
+        None
+    )
+
+    if matching_space is not None:
+        matching_space['availableSlots'] = min(
+            matching_space['totalSlots'],
+            matching_space['availableSlots'] + 1
+        )
 
     return jsonify({
         'message': 'Booking cancelled successfully'

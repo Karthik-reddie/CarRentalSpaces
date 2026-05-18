@@ -21,11 +21,11 @@ const inputFields = [
   { label: 'Space Name', field: 'name' },
   { label: 'Owner Name', field: 'owner' },
   { label: 'Address', field: 'address' },
-  { label: 'Latitude', field: 'latitude', type: 'number' },
-  { label: 'Longitude', field: 'longitude', type: 'number' },
-  { label: 'Price per hour', field: 'pricePerHour', type: 'number' },
-  { label: 'Total parking slots', field: 'totalSlots', type: 'number' },
-  { label: 'Available slots', field: 'availableSlots', type: 'number' },
+  { label: 'Latitude', field: 'latitude', type: 'number', min: -90, max: 90, step: 'any' },
+  { label: 'Longitude', field: 'longitude', type: 'number', min: -180, max: 180, step: 'any' },
+  { label: 'Price per hour', field: 'pricePerHour', type: 'number', min: 1 },
+  { label: 'Total parking slots', field: 'totalSlots', type: 'number', min: 1 },
+  { label: 'Available slots', field: 'availableSlots', type: 'number', min: 0 },
   { label: 'Image URL', field: 'imageUrl' }
 ];
 
@@ -52,21 +52,40 @@ export default function AddSpacePage() {
       setToast({ type: 'error', message: 'Please fill in all required fields.' });
       return;
     }
+    const totalSlots = Number(formData.totalSlots);
+    const availableSlots = Number(formData.availableSlots);
+    const latitude = Number(formData.latitude);
+    const longitude = Number(formData.longitude);
+
+    if (Number(formData.pricePerHour) <= 0 || totalSlots < 1 || availableSlots < 0) {
+      setToast({ type: 'error', message: 'Price and slot values must be positive.' });
+      return;
+    }
+
+    if (availableSlots > totalSlots) {
+      setToast({ type: 'error', message: 'Available slots cannot exceed total slots.' });
+      return;
+    }
+
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      setToast({ type: 'error', message: 'Please enter valid latitude and longitude values.' });
+      return;
+    }
 
     setLoading(true);
     try {
       const newSpace = await addSpace({
         ...formData,
         pricePerHour: Number(formData.pricePerHour),
-        totalSlots: Number(formData.totalSlots),
-        availableSlots: Number(formData.availableSlots),
-        latitude: Number(formData.latitude),
-        longitude: Number(formData.longitude),
+        totalSlots,
+        availableSlots,
+        latitude,
+        longitude,
         rating: 4.5,
         city: formData.address.split(',').slice(-2).join(', ').trim() || 'Unknown'
       });
       const saved = getSavedSpaces();
-      setSavedSpaces([newSpace, ...saved]);
+      setSavedSpaces([newSpace, ...saved.filter((space) => space.id !== newSpace.id)]);
       setToast({ type: 'success', message: 'Space added successfully!' });
       setFormData(initialState);
       setTimeout(() => navigate('/nearby'), 1200);
@@ -94,6 +113,9 @@ export default function AddSpacePage() {
                 <span>{input.label}</span>
                 <input
                   type={input.type || 'text'}
+                  min={input.min}
+                  max={input.max}
+                  step={input.step}
                   value={formData[input.field]}
                   onChange={handleChange(input.field)}
                   required

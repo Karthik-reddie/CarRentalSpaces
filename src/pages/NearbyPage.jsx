@@ -115,6 +115,11 @@ export default function NearbyPage() {
 
   async function handleBooking(values) {
     if (!selectedSpace) return;
+    if ((selectedSpace.availableSlots ?? 0) < 1) {
+      setToast({ type: 'error', message: 'This space is fully booked.' });
+      setSelectedSpace(null);
+      return;
+    }
     setBookingLoading(true);
     try {
       const bookingData = {
@@ -124,7 +129,8 @@ export default function NearbyPage() {
       };
       const booking = await createBooking(bookingData);
       const existingBookings = getSavedBookings();
-      setSavedBookings([booking, ...existingBookings]);
+      const bookingsWithoutDuplicate = existingBookings.filter((item) => item.id !== booking.id);
+      setSavedBookings([booking, ...bookingsWithoutDuplicate]);
       const updatedSpaces = getSavedSpaces().map((space) => {
         if (space.id === selectedSpace.id) {
           return { ...space, availableSlots: Math.max(0, space.availableSlots - 1) };
@@ -132,7 +138,7 @@ export default function NearbyPage() {
         return space;
       });
       setSavedSpaces(updatedSpaces);
-      setSpaces((list) => list.map((space) => space.id === selectedSpace.id ? { ...space, availableSlots: Math.max(0, space.availableSlots - 1) } : space));
+      setSpaces((list) => list.map((space) => (space.id === selectedSpace.id ? { ...space, availableSlots: Math.max(0, (space.availableSlots ?? 0) - 1) } : space)));
       setToast({ type: 'success', message: 'Booking confirmed successfully' });
       setSelectedSpace(null);
     } catch (error) {
@@ -149,6 +155,10 @@ export default function NearbyPage() {
   }
 
   function handleOpenBooking(space) {
+    if ((space.availableSlots ?? 0) < 1) {
+      setToast({ type: 'error', message: 'This space is fully booked.' });
+      return;
+    }
     addRecentView(space);
     setSelectedSpace(space);
   }

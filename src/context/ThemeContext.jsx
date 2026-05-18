@@ -14,6 +14,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
+    document.documentElement.classList.toggle('light', !darkMode);
     localStorage.setItem('car-rental-theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 

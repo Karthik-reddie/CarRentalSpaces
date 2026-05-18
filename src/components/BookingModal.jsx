@@ -8,6 +8,7 @@ export default function BookingModal({ open, onClose, space, onSubmit, loading }
   const [startTime, setStartTime] = useState('');
 
   const totalPrice = useMemo(() => (space ? duration * space.pricePerHour : 0), [duration, space]);
+  const hasSlots = (space?.availableSlots ?? 0) > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -21,6 +22,7 @@ export default function BookingModal({ open, onClose, space, onSubmit, loading }
 
   function handleSubmit(event) {
     event.preventDefault();
+    if (!hasSlots) return;
     onSubmit({ userName, carNumber, duration, startTime, totalPrice });
   }
 
@@ -102,10 +104,10 @@ export default function BookingModal({ open, onClose, space, onSubmit, loading }
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !hasSlots}
               className="rounded-3xl bg-sky-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? 'Booking...' : 'Confirm Booking'}
+              {loading ? 'Booking...' : hasSlots ? 'Confirm Booking' : 'Fully Booked'}
             </button>
             <button
               type="button"

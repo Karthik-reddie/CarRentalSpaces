@@ -13,6 +13,11 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { darkMode, setDarkMode } = useContext(ThemeContext);
   const navigate = useNavigate();
+  const toggleTheme = () => setDarkMode(!darkMode);
+  const findSpaces = () => {
+    setMenuOpen(false);
+    navigate('/nearby');
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-800/70 bg-slate-950/95 backdrop-blur-xl shadow-black/10">
@@ -52,18 +57,34 @@ export default function Navbar() {
               {item.label}
             </NavLink>
           ))}
+          <div className="flex flex-col gap-3 border-t border-slate-800/70 pt-3 md:hidden">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="rounded-full border border-slate-800/80 bg-slate-900/80 px-4 py-2 text-left text-sm text-slate-100 transition hover:border-sky-500 hover:text-sky-200"
+            >
+              {darkMode ? 'Light' : 'Dark'} Mode
+            </button>
+            <button
+              type="button"
+              className="rounded-full bg-sky-500 px-4 py-2 text-left text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
+              onClick={findSpaces}
+            >
+              Find Spaces
+            </button>
+          </div>
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
           <button
-            onClick={() => setDarkMode(!darkMode)}
+            onClick={toggleTheme}
             className="inline-flex items-center rounded-full border border-slate-800/80 bg-slate-900/80 px-4 py-2 text-sm text-slate-100 transition hover:border-sky-500 hover:text-sky-200"
           >
             {darkMode ? 'Light' : 'Dark'} Mode
           </button>
           <button
             className="inline-flex items-center rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
-            onClick={() => navigate('/nearby')}
+            onClick={findSpaces}
           >
             Find Spaces
           </button>
